@@ -63,10 +63,12 @@ REC_H, REC_MAXW, REC_MINW = 48, 1280, 16
 
 CONFIG_PATH = os.path.join(SCRIPT_DIR, "config.json")
 DEFAULT_CONFIG = {
-    "hotkey_snip": "alt+q",
-    "hotkey_translate_clip": "alt+t",
+    "hotkey_snip": "alt+w",
+    "hotkey_translate_clip": "alt+z",
     "translate_online": False,
     "translate_engine": "bing",
+    "translate_copy_clipboard": False,
+    "show_after_translate": False,
     "close_to_tray": True,
     "minimize_to_tray": True,
     "show_after_recognize": False,
@@ -829,8 +831,19 @@ class App(object):
             return
         self.trans.delete("1.0", "end")
         self.trans.insert("1.0", result)
-        self.time_lbl.config(text="翻译完成（%s）· 已在翻译框展示" % tag)
-        self._notify("翻译完成 · %s" % tag, result[:120])
+        copied = False
+        if self.cfg.get("translate_copy_clipboard"):
+            self.root.clipboard_clear()
+            self.root.clipboard_append(result)
+            copied = True
+        msg = "翻译完成（%s）· 已在翻译框展示" % tag
+        if copied:
+            msg += " · 译文已复制"
+        self.time_lbl.config(text=msg)
+        if self.cfg.get("show_after_translate"):
+            self._show_window()
+        note = "翻译完成 · %s" % tag + (" · 译文已复制" if copied else "")
+        self._notify(note, result[:120])
 
     def on_copy_trans(self):
         text = self.trans.get("1.0", "end").strip()
@@ -939,6 +952,14 @@ class App(object):
         cb.pack(side="left", padx=10)
         tk.Label(engrow, text="主引擎失败自动切换备用引擎", bg=CARD, fg=SUB_C,
                  font=(FONT, 8)).pack(side="left", padx=(4, 0))
+        var_tcopy = tk.BooleanVar(value=bool(self.cfg.get("translate_copy_clipboard")))
+        var_tshow = tk.BooleanVar(value=bool(self.cfg.get("show_after_translate")))
+        tk.Checkbutton(b2, text="翻译完成后自动复制译文到剪贴板",
+                       variable=var_tcopy, bg=CARD, fg=TEXT_C, activebackground=CARD,
+                       font=(FONT, 10), anchor="w").pack(fill="x", pady=(8, 3))
+        tk.Checkbutton(b2, text="翻译完成后自动弹出主窗口（关闭则仅托盘气泡提示）",
+                       variable=var_tshow, bg=CARD, fg=TEXT_C, activebackground=CARD,
+                       font=(FONT, 10), anchor="w").pack(fill="x", pady=3)
         tk.Label(b2, text="离线词典（ECDICT CSV）路径：", bg=CARD, fg=TEXT_C,
                  font=(FONT, 10)).pack(anchor="w", pady=(12, 2))
         prow = tk.Frame(b2, bg=CARD)
@@ -980,6 +1001,8 @@ class App(object):
                 self.cfg["hotkey_translate_clip"] = hk2.lower()
             self.cfg["translate_online"] = bool(var_online.get())
             self.cfg["translate_engine"] = cb.get() or "bing"
+            self.cfg["translate_copy_clipboard"] = bool(var_tcopy.get())
+            self.cfg["show_after_translate"] = bool(var_tshow.get())
             self.cfg["close_to_tray"] = bool(var_tray.get())
             self.cfg["minimize_to_tray"] = bool(var_min.get())
             self.cfg["show_after_recognize"] = bool(var_show.get())
