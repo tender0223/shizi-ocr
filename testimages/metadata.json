@@ -1,0 +1,450 @@
+[
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      201,
+                                      27
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      35,
+                                      216,
+                                      50
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      58,
+                                      202,
+                                      73
+                                  ]
+                      }
+                  ],
+        "file":  "t_11px_light_1.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      201,
+                                      27
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      35,
+                                      216,
+                                      50
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      58,
+                                      202,
+                                      73
+                                  ]
+                      }
+                  ],
+        "file":  "t_11px_dark_2.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      236,
+                                      29
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      37,
+                                      254,
+                                      54
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      62,
+                                      236,
+                                      79
+                                  ]
+                      }
+                  ],
+        "file":  "t_13px_light_3.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      236,
+                                      29
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      37,
+                                      254,
+                                      54
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      62,
+                                      236,
+                                      79
+                                  ]
+                      }
+                  ],
+        "file":  "t_13px_dark_4.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      287,
+                                      32
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      40,
+                                      309,
+                                      60
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      68,
+                                      288,
+                                      88
+                                  ]
+                      }
+                  ],
+        "file":  "t_16px_light_5.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      287,
+                                      32
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      40,
+                                      309,
+                                      60
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      68,
+                                      288,
+                                      88
+                                  ]
+                      }
+                  ],
+        "file":  "t_16px_dark_6.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      373,
+                                      37
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      45,
+                                      402,
+                                      70
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      78,
+                                      374,
+                                      103
+                                  ]
+                      }
+                  ],
+        "file":  "t_21px_light_7.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      373,
+                                      37
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      45,
+                                      402,
+                                      70
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      78,
+                                      374,
+                                      103
+                                  ]
+                      }
+                  ],
+        "file":  "t_21px_dark_8.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      425,
+                                      40
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      48,
+                                      458,
+                                      76
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      84,
+                                      425,
+                                      112
+                                  ]
+                      }
+                  ],
+        "file":  "t_24px_light_9.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      425,
+                                      40
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      48,
+                                      458,
+                                      76
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      84,
+                                      425,
+                                      112
+                                  ]
+                      }
+                  ],
+        "file":  "t_24px_dark_10.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      563,
+                                      48
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      56,
+                                      607,
+                                      92
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      100,
+                                      563,
+                                      136
+                                  ]
+                      }
+                  ],
+        "file":  "t_32px_light_11.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      563,
+                                      48
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      56,
+                                      607,
+                                      92
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      100,
+                                      563,
+                                      136
+                                  ]
+                      }
+                  ],
+        "file":  "t_32px_dark_12.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      276,
+                                      28
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      40,
+                                      336,
+                                      56
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      68,
+                                      384,
+                                      84
+                                  ]
+                      }
+                  ],
+        "file":  "t_blur_light_13.bmp"
+    },
+    {
+        "lines":  [
+                      {
+                          "text":  "屏幕文字识别测试：One two 3.14！",
+                          "box":  [
+                                      12,
+                                      12,
+                                      276,
+                                      28
+                                  ]
+                      },
+                      {
+                          "text":  "拾字工具 POC 验证第 1 轮 2026-11-28",
+                          "box":  [
+                                      12,
+                                      40,
+                                      336,
+                                      56
+                                  ]
+                      },
+                      {
+                          "text":  "The quick brown fox 跳过 lazy dog",
+                          "box":  [
+                                      12,
+                                      68,
+                                      384,
+                                      84
+                                  ]
+                      }
+                  ],
+        "file":  "t_blur_dark_14.bmp"
+    }
+]

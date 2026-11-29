@@ -1,0 +1,18 @@
+# 运行时与工具链（体积大，不入库；见 README「从源码运行」与 Releases）
+tools/
+download/
+build/
+dist/
+poc_package/runtime/
+poc_package/__pycache__/
+__pycache__/
+*.pyc
+*.pyo
+
+# 词典数据（用户自行导入，体积大）
+poc_package/dict.csv
+
+# 本地运行产物
+poc_package/poc_result.txt
+poc_package/config.json
+*.log
