@@ -18,8 +18,33 @@ import winreg
 import numpy as np
 import onnxruntime as ort
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+# 路径体系：PyInstaller 单文件（frozen）时，只读资源在 _MEIPASS 解压目录；
+# 可写持久化文件（config.json / dict.csv）放在 exe 旁边，随 exe 移动而不丢失。
+if getattr(sys, "frozen", False):
+    RESOURCE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
+    APP_DIR = os.path.dirname(sys.executable)
+else:
+    RESOURCE_DIR = os.path.dirname(os.path.abspath(__file__))
+    APP_DIR = RESOURCE_DIR
+SCRIPT_DIR = RESOURCE_DIR                     # 兼容既有引用
 sys.path.insert(0, SCRIPT_DIR)
+
+
+def _crash_hook(t, v, tb):
+    """未捕获异常写入 exe 旁 crash.log（含子线程）。"""
+    import traceback
+    try:
+        with open(os.path.join(APP_DIR, "crash.log"), "a", encoding="utf-8") as f:
+            f.write("\n[%s] %s: %s\n%s\n" % (
+                time.strftime("%Y-%m-%d %H:%M:%S"), t.__name__, v,
+                "".join(traceback.format_exception(t, v, tb))))
+    except Exception:
+        pass
+
+
+sys.excepthook = _crash_hook
+if hasattr(threading, "excepthook"):
+    threading.excepthook = lambda a: _crash_hook(a.exc_type, a.exc_value, a.exc_traceback)
 from poc_ocr import load_charset, ctc_decode  # noqa: E402
 from translator import OfflineDict, translate  # noqa: E402
 
@@ -56,12 +81,12 @@ if os.path.isdir(_pw32) and hasattr(os, "add_dll_directory"):
 DET_NAME = "ch_PP-OCRv4_det_mobile.onnx"
 REC_NAME = "ch_PP-OCRv4_rec_mobile.onnx"
 DICT_NAME = "ppocr_keys_v1.txt"
-ICON_ICO = os.path.join(SCRIPT_DIR, "icon.ico")
-ICON_PNG = os.path.join(SCRIPT_DIR, "tray_icon.png")
+ICON_ICO = os.path.join(RESOURCE_DIR, "icon.ico")
+ICON_PNG = os.path.join(RESOURCE_DIR, "tray_icon.png")
 
 REC_H, REC_MAXW, REC_MINW = 48, 1280, 16
 
-CONFIG_PATH = os.path.join(SCRIPT_DIR, "config.json")
+CONFIG_PATH = os.path.join(APP_DIR, "config.json")
 DEFAULT_CONFIG = {
     "hotkey_snip": "alt+w",
     "hotkey_translate_clip": "alt+z",
@@ -83,7 +108,10 @@ _APP_REG = "ShiZiOCR"
 
 def set_autostart(enable):
     """写/删 HKCU Run 注册表项。自启命令含 --tray：开机静默运行于托盘。"""
-    cmd = '"%s" "%s" --tray' % (sys.executable, os.path.join(SCRIPT_DIR, "shizi_poc_app.py"))
+    if getattr(sys, "frozen", False):
+        cmd = '"%s" --tray' % sys.executable                 # 单文件 exe 自身
+    else:
+        cmd = '"%s" "%s" --tray' % (sys.executable, os.path.join(SCRIPT_DIR, "shizi_poc_app.py"))
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
             if enable:
@@ -120,7 +148,7 @@ def load_config():
     except Exception:
         pass
     if not os.path.isabs(cfg["dict_path"]):
-        cfg["dict_path"] = os.path.join(SCRIPT_DIR, cfg["dict_path"])
+        cfg["dict_path"] = os.path.join(APP_DIR, cfg["dict_path"])
     return cfg
 
 
@@ -425,7 +453,7 @@ class App(object):
         self.root = root
         self.start_minimized = start_minimized
         self.cfg = load_config()
-        self.engine = Engine(os.path.join(SCRIPT_DIR, "models"))
+        self.engine = Engine(os.path.join(RESOURCE_DIR, "models"))
         self.offline_dict = OfflineDict(self.cfg["dict_path"])
         self.last_text = ""
         self.tray_icon = None
@@ -1027,7 +1055,7 @@ class App(object):
             if hk2:
                 self.cfg["hotkey_translate_clip"] = hk2.lower()
             dp = e3.get().strip()
-            self.cfg["dict_path"] = dp if os.path.isabs(dp) else os.path.join(SCRIPT_DIR, dp)
+            self.cfg["dict_path"] = dp if os.path.isabs(dp) else os.path.join(APP_DIR, dp)
             self.offline_dict = OfflineDict(self.cfg["dict_path"])
             save_config(self.cfg)
             self._mount_hotkeys()
