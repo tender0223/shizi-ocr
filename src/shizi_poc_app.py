@@ -852,6 +852,21 @@ class App(object):
             self.root.clipboard_append(text)
             self.time_lbl.config(text="翻译结果已复制")
 
+    def _instant_flag(self, var, key):
+        """开关即时保存：勾选即写盘，不依赖保存按钮。var 可为 BooleanVar 或 Combobox。"""
+        self.cfg[key] = var.get()
+        save_config(self.cfg)
+
+    def _apply_autostart(self, var):
+        v = bool(var.get())
+        self.cfg["autostart"] = v
+        ok, info = set_autostart(v)
+        save_config(self.cfg)
+        if not ok:
+            self.time_lbl.config(text="开机自启写入失败：%s" % info)
+        else:
+            self.time_lbl.config(text="开机自启已%s ✓" % ("开启" if v else "关闭"))
+
     # --------------------------------------------------------- 设置 ---
     def open_settings(self):
         # 单例：重复点击只把已有设置窗口置顶，不再新开
@@ -866,11 +881,14 @@ class App(object):
                 return
         except Exception:
             self._settings_win = None
+        # 以磁盘最新配置为准（防止内存态与磁盘不一致）
+        self.cfg = load_config()
+        self.offline_dict = OfflineDict(self.cfg["dict_path"])
         w = tk.Toplevel(self.root)
         self._settings_win = w
         w.title("设置")
-        w.geometry("620x760")
-        w.minsize(620, 700)
+        w.geometry("640x840")
+        w.minsize(640, 800)
         w.configure(bg=BG)
         w.transient(self.root)
         try:
@@ -943,23 +961,27 @@ class App(object):
         var_online = tk.BooleanVar(value=bool(self.cfg.get("translate_online")))
         tk.Checkbutton(b2, text="启用在线翻译（开启后翻译动作才联网；截图与识别永远不出网）",
                        variable=var_online, bg=CARD, fg=TEXT_C, activebackground=CARD,
-                       font=(FONT, 10), anchor="w").pack(fill="x", pady=(0, 8))
+                       font=(FONT, 10), anchor="w",
+                       command=lambda: self._instant_flag(var_online, "translate_online")).pack(fill="x", pady=(0, 8))
         engrow = tk.Frame(b2, bg=CARD)
         engrow.pack(fill="x")
         tk.Label(engrow, text="在线引擎", bg=CARD, fg=TEXT_C, font=(FONT, 10)).pack(side="left")
         cb = ttk.Combobox(engrow, values=["bing", "youdao", "sogou"], width=12, state="readonly")
         cb.set(self.cfg.get("translate_engine", "bing"))
         cb.pack(side="left", padx=10)
+        cb.bind("<<ComboboxSelected>>", lambda e: self._instant_flag(cb, "translate_engine"))
         tk.Label(engrow, text="主引擎失败自动切换备用引擎", bg=CARD, fg=SUB_C,
                  font=(FONT, 8)).pack(side="left", padx=(4, 0))
         var_tcopy = tk.BooleanVar(value=bool(self.cfg.get("translate_copy_clipboard")))
         var_tshow = tk.BooleanVar(value=bool(self.cfg.get("show_after_translate")))
         tk.Checkbutton(b2, text="翻译完成后自动复制译文到剪贴板",
                        variable=var_tcopy, bg=CARD, fg=TEXT_C, activebackground=CARD,
-                       font=(FONT, 10), anchor="w").pack(fill="x", pady=(8, 3))
+                       font=(FONT, 10), anchor="w",
+                       command=lambda: self._instant_flag(var_tcopy, "translate_copy_clipboard")).pack(fill="x", pady=(8, 3))
         tk.Checkbutton(b2, text="翻译完成后自动弹出主窗口（关闭则仅托盘气泡提示）",
                        variable=var_tshow, bg=CARD, fg=TEXT_C, activebackground=CARD,
-                       font=(FONT, 10), anchor="w").pack(fill="x", pady=3)
+                       font=(FONT, 10), anchor="w",
+                       command=lambda: self._instant_flag(var_tshow, "show_after_translate")).pack(fill="x", pady=3)
         tk.Label(b2, text="离线词典（ECDICT CSV）路径：", bg=CARD, fg=TEXT_C,
                  font=(FONT, 10)).pack(anchor="w", pady=(12, 2))
         prow = tk.Frame(b2, bg=CARD)
@@ -980,52 +1002,39 @@ class App(object):
         var_min = tk.BooleanVar(value=bool(self.cfg.get("minimize_to_tray")))
         var_show = tk.BooleanVar(value=bool(self.cfg.get("show_after_recognize")))
         var_auto = tk.BooleanVar(value=bool(self.cfg.get("autostart")))
-        for text, var in [
-            ("关闭窗口时最小化到托盘" + ("" if HAS_TRAY else "（托盘不可用）"), var_tray),
-            ("最小化窗口时进入托盘（保持后台运行）", var_min),
-            ("识别结束后自动弹出主窗口（关闭则仅托盘气泡提示 + 自动复制）", var_show),
-            ("开机自动启动（静默运行于托盘，需要管理员权限才能写入时将提示失败）", var_auto),
+        for text, var, cmd in [
+            ("关闭窗口时最小化到托盘", var_tray,
+             lambda: self._instant_flag(var_tray, "close_to_tray")),
+            ("最小化窗口时进入托盘（保持后台运行）", var_min,
+             lambda: self._instant_flag(var_min, "minimize_to_tray")),
+            ("识别结束后自动弹出主窗口（关闭则仅托盘气泡提示 + 自动复制）", var_show,
+             lambda: self._instant_flag(var_show, "show_after_recognize")),
+            ("开机自动启动（静默运行于托盘）", var_auto, lambda: self._apply_autostart(var_auto)),
         ]:
             tk.Checkbutton(b3, text=text, variable=var, bg=CARD, fg=TEXT_C,
-                           activebackground=CARD, font=(FONT, 10), anchor="w").pack(fill="x", pady=3)
+                           activebackground=CARD, font=(FONT, 10), anchor="w",
+                           command=cmd).pack(fill="x", pady=3)
 
         # ---- 底部保存 ----
         brow = tk.Frame(body, bg=BG)
         brow.pack(fill="x", pady=(14, 2))
 
         def do_save():
+            # 开关类（翻译模式/行为/自启）已改为勾选即时保存，此处只处理文本输入类
             hk1, hk2 = e1.get().strip(), e2.get().strip()
             if hk1:
                 self.cfg["hotkey_snip"] = hk1.lower()
             if hk2:
                 self.cfg["hotkey_translate_clip"] = hk2.lower()
-            self.cfg["translate_online"] = bool(var_online.get())
-            self.cfg["translate_engine"] = cb.get() or "bing"
-            self.cfg["translate_copy_clipboard"] = bool(var_tcopy.get())
-            self.cfg["show_after_translate"] = bool(var_tshow.get())
-            self.cfg["close_to_tray"] = bool(var_tray.get())
-            self.cfg["minimize_to_tray"] = bool(var_min.get())
-            self.cfg["show_after_recognize"] = bool(var_show.get())
             dp = e3.get().strip()
             self.cfg["dict_path"] = dp if os.path.isabs(dp) else os.path.join(SCRIPT_DIR, dp)
             self.offline_dict = OfflineDict(self.cfg["dict_path"])
-            self.cfg["autostart"] = bool(var_auto.get())
             save_config(self.cfg)
-            ok, info = set_autostart(bool(var_auto.get()))
-            # 落盘校验：确认关键字段真正写入磁盘，失败立即提示
-            saved_note = ""
-            try:
-                with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-                    disk = json.load(f)
-                if bool(disk.get("autostart")) != bool(var_auto.get()):
-                    raise RuntimeError("autostart 字段未落盘")
-            except Exception as _e:
-                saved_note = "（警告：配置写盘校验失败：%s）" % _e
             self._mount_hotkeys()
             self._update_tip()
             w.destroy()
             self._settings_win = None
-            self.time_lbl.config(text="设置已保存 ✓" + ("" if ok else "（开机自启写入失败：%s）" % info) + saved_note)
+            self.time_lbl.config(text="设置已保存 ✓")
 
         make_button(brow, "保  存", do_save, "primary", width=14, font_size=11, pady=4).pack(side="right")
         make_button(brow, "取  消", w.destroy, "secondary", width=10, font_size=11, pady=4).pack(side="right", padx=(0, 10))
@@ -1040,7 +1049,9 @@ class App(object):
 
 def main():
     # 单实例互斥：已有实例运行时，唤回其主窗口而非再开一个进程
-    ctypes.windll.kernel32.CreateMutexW(None, False, "ShiZiOCR_POC_SingleInstance")
+    # 句柄必须全局保活——被 GC 回收会导致互斥失效、旧实例复活覆写配置
+    global _MUTEX_HANDLE
+    _MUTEX_HANDLE = ctypes.windll.kernel32.CreateMutexW(None, False, "ShiZiOCR_POC_SingleInstance")
     if ctypes.windll.kernel32.GetLastError() == 183:      # ERROR_ALREADY_EXISTS
         hwnd = ctypes.windll.user32.FindWindowW(None, "拾字 OCR · POC 体验版 v4")
         if hwnd:
